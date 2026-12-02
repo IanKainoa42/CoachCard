@@ -39,6 +39,13 @@ struct GalleryView: View {
     private let columns = [GridItem(.adaptive(minimum: 160), spacing: 16)]
 
     var body: some View {
+        VStack(spacing: 0) {
+            StuntScopePromoBanner()
+            content
+        }
+    }
+
+    private var content: some View {
         Group {
             if cards.isEmpty {
                 emptyState
@@ -177,6 +184,9 @@ struct CoachingApp: Identifiable {
     var storeURL: URL { URL(string: "https://apps.apple.com/app/id\(id)")! }
 
     static let others: [CoachingApp] = [
+        CoachingApp(id: "6823235453", name: "StuntScope",
+                    tagline: "Record a stunt or tumbling pass. The replay opens the moment you stop.",
+                    systemImage: "video.badge.waveform", price: "Free right now"),
         CoachingApp(id: "6759989262", name: "FormationFlow",
                     tagline: "Plan formations and transitions, animate them, export a printable playbook.",
                     systemImage: "circle.grid.3x3", price: "Free"),
@@ -190,6 +200,57 @@ struct CoachingApp: Identifiable {
                     tagline: "Draw on any video with Apple Pencil. Mark up stunts and tumbling frame by frame.",
                     systemImage: "pencil.and.scribble", price: "$0.99")
     ]
+}
+
+/// Shown above the card gallery until dismissed. StuntScope 1.0 is free on the
+/// App Store for a limited time; a subscription is planned later.
+struct StuntScopePromoBanner: View {
+    @AppStorage("dismissedStuntScopeFreePromo") private var dismissed = false
+    @Environment(\.openURL) private var openURL
+
+    private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
+
+    var body: some View {
+        if !dismissed {
+            HStack(alignment: .center, spacing: 8) {
+                Button { openURL(Self.storeURL) } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "video.badge.waveform")
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 40, height: 40)
+                            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("StuntScope")
+                                .font(.headline)
+                            Text("Free right now")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.accentColor)
+                            Text("Record a stunt or tumbling pass. The replay opens the moment you stop.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("StuntScope, free right now. Opens the App Store.")
+
+                Button { dismissed = true } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss StuntScope announcement")
+            }
+            .padding(12)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+        }
+    }
 }
 
 struct MoreCoachingAppsView: View {
