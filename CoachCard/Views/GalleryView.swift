@@ -186,7 +186,7 @@ struct CoachingApp: Identifiable {
     static let others: [CoachingApp] = [
         CoachingApp(id: "6823235453", name: "StuntScope",
                     tagline: "Record a stunt or tumbling pass. The replay opens the moment you stop.",
-                    systemImage: "video.badge.waveform", price: "Free right now"),
+                    systemImage: "video.badge.waveform", price: StuntScopeFreePromo.isActive ? "Free right now" : "Free"),
         CoachingApp(id: "6759989262", name: "FormationFlow",
                     tagline: "Plan formations and transitions, animate them, export a printable playbook.",
                     systemImage: "circle.grid.3x3", price: "Free"),
@@ -202,6 +202,15 @@ struct CoachingApp: Identifiable {
     ]
 }
 
+/// The StuntScope "free right now" promo. Its last day is 31 December 2026 on the device's clock;
+/// from 1 January 2027 the announcement stops showing by itself, so a build that is never updated
+/// does not keep saying it after the subscription starts.
+enum StuntScopeFreePromo {
+    static let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
+                                    year: 2027, month: 1, day: 1).date ?? .distantPast
+    static var isActive: Bool { Date() < end }
+}
+
 /// Shown above the card gallery until dismissed. StuntScope 1.0 is free on the
 /// App Store for a limited time; a subscription is planned later.
 struct StuntScopePromoBanner: View {
@@ -211,7 +220,7 @@ struct StuntScopePromoBanner: View {
     private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
 
     var body: some View {
-        if !dismissed {
+        if !dismissed && StuntScopeFreePromo.isActive {
             HStack(alignment: .center, spacing: 8) {
                 Button { openURL(Self.storeURL) } label: {
                     HStack(alignment: .top, spacing: 12) {
