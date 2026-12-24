@@ -186,7 +186,7 @@ struct CoachingApp: Identifiable {
     static let others: [CoachingApp] = [
         CoachingApp(id: "6823235453", name: "StuntScope",
                     tagline: "Record a stunt or tumbling pass. The replay opens the moment you stop.",
-                    systemImage: "video.badge.waveform", price: StuntScopeFreePromo.isActive ? "Free right now" : "Free"),
+                    systemImage: "video.badge.waveform", price: ""),
         CoachingApp(id: "6759989262", name: "FormationFlow",
                     tagline: "Plan formations and transitions, animate them, export a printable playbook.",
                     systemImage: "circle.grid.3x3", price: "Free"),
@@ -195,24 +195,15 @@ struct CoachingApp: Identifiable {
                     systemImage: "chart.line.uptrend.xyaxis", price: "$2.99"),
         CoachingApp(id: "6766343275", name: "PracticeMix",
                     tagline: "Turn your competition mix into timed practice blocks with reps and rest.",
-                    systemImage: "music.note.list", price: "$4.99"),
+                    systemImage: "music.note.list", price: "$7.99"),
         CoachingApp(id: "6763985604", name: "Vid-e-Note",
                     tagline: "Draw on any video with Apple Pencil. Mark up stunts and tumbling frame by frame.",
-                    systemImage: "pencil.and.scribble", price: "$0.99")
+                    systemImage: "pencil.and.scribble", price: "$4.99")
     ]
 }
 
-/// The StuntScope "free right now" promo. Its last day is 31 December 2026 on the device's clock;
-/// from 1 January 2027 the announcement stops showing by itself, so a build that is never updated
-/// does not keep saying it after the subscription starts.
-enum StuntScopeFreePromo {
-    static let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
-                                    year: 2027, month: 1, day: 1).date ?? .distantPast
-    static var isActive: Bool { Date() < end }
-}
-
-/// Shown above the card gallery until dismissed. StuntScope 1.0 is free on the
-/// App Store for a limited time; a subscription is planned later.
+/// Shown above the card gallery until dismissed, so people who already have
+/// CoachCard see StuntScope without opening More Coaching Tools.
 struct StuntScopePromoBanner: View {
     @AppStorage("dismissedStuntScopeFreePromo") private var dismissed = false
     @Environment(\.openURL) private var openURL
@@ -220,7 +211,7 @@ struct StuntScopePromoBanner: View {
     private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
 
     var body: some View {
-        if !dismissed && StuntScopeFreePromo.isActive {
+        if !dismissed {
             HStack(alignment: .center, spacing: 8) {
                 Button { openURL(Self.storeURL) } label: {
                     HStack(alignment: .top, spacing: 12) {
@@ -231,10 +222,10 @@ struct StuntScopePromoBanner: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("StuntScope")
                                 .font(.headline)
-                            Text("Free right now")
+                            Text("Instant stunt & tumbling replay")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(Color.accentColor)
-                            Text("Record a stunt or tumbling pass. The replay opens the moment you stop.")
+                            Text("Record a pass. The replay opens the moment you stop.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -243,7 +234,7 @@ struct StuntScopePromoBanner: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("StuntScope, free right now. Opens the App Store.")
+                .accessibilityLabel("StuntScope, instant stunt and tumbling replay. Opens the App Store.")
 
                 Button { dismissed = true } label: {
                     Image(systemName: "xmark")
@@ -283,7 +274,9 @@ struct MoreCoachingAppsView: View {
                                     HStack {
                                         Text(app.name).font(.headline)
                                         Spacer()
-                                        Text(app.price).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                        if !app.price.isEmpty {
+                                            Text(app.price).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                        }
                                     }
                                     Text(app.tagline).font(.subheadline).foregroundStyle(.secondary)
                                 }
@@ -292,7 +285,9 @@ struct MoreCoachingAppsView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(app.name), \(app.price). Opens the App Store.")
+                        .accessibilityLabel(app.price.isEmpty
+                            ? "\(app.name). Opens the App Store."
+                            : "\(app.name), \(app.price). Opens the App Store.")
                     }
                 } header: {
                     Text("From the same coach")
