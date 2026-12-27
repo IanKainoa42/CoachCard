@@ -192,7 +192,7 @@ struct CoachingApp: Identifiable {
                     systemImage: "circle.grid.3x3", price: "Free"),
         CoachingApp(id: "6777192892", name: "HitRate: Skill Tracker",
                     tagline: "Count every hit, bobble and fall. Hit % per skill, per group, over the season.",
-                    systemImage: "chart.line.uptrend.xyaxis", price: "$2.99"),
+                    systemImage: "chart.line.uptrend.xyaxis", price: "Free"),
         CoachingApp(id: "6766343275", name: "PracticeMix",
                     tagline: "Turn your competition mix into timed practice blocks with reps and rest.",
                     systemImage: "music.note.list", price: "$7.99"),
